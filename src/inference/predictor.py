@@ -1,4 +1,4 @@
-"""Model loader and Predictor reused by evaluation and the Gradio demo."""
+"""Model loader and Predictor reused by evaluation and the web app."""
 
 from __future__ import annotations
 

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVTec AD Defect Inspection</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Industrial Surface Defect Inspection</h1>
+      <p>
+        Unsupervised anomaly scoring and pixel localization on MVTec AD using
+        validation-selected thresholds.
+      </p>
+    </header>
+
+    <section class="panel controls-panel">
+      <form id="inspect-form" class="controls-form">
+        <div class="field file-field">
+          <label for="image-input">Inspection Image</label>
+          <label id="drop-zone" class="drop-zone" for="image-input">
+            <span id="file-label">Choose or drop a PNG / JPG image</span>
+            <input id="image-input" type="file" accept="image/*" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="category-select">Category</label>
+            <select id="category-select" required></select>
+          </div>
+
+          <div class="field">
+            <label for="model-select">Model</label>
+            <select id="model-select" required></select>
+          </div>
+
+          <div class="field submit-field">
+            <button id="submit-btn" type="submit">Run Inspection</button>
+          </div>
+        </div>
+      </form>
+      <p id="status-msg" class="status-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel metrics-panel" aria-label="Inspection summary">
+      <div class="metric-card">
+        <span class="metric-label">Verdict</span>
+        <span id="verdict-badge" class="badge badge-neutral">Waiting</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Anomaly Score</span>
+        <span id="score-value" class="metric-value">--</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Val Threshold</span>
+        <span id="threshold-value" class="metric-value">--</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Model / Category</span>
+        <span id="model-meta" class="metric-value">--</span>
+      </div>
+    </section>
+
+    <section class="viewer-grid">
+      <div class="panel image-card">
+        <h2>Input Image</h2>
+        <div class="image-frame">
+          <img id="input-preview" alt="Uploaded inspection image" hidden />
+          <span id="input-placeholder" class="placeholder">No image selected</span>
+        </div>
+      </div>
+
+      <div class="panel image-card">
+        <h2>Anomaly Heatmap Overlay</h2>
+        <div class="image-frame">
+          <img id="overlay-preview" alt="Anomaly heatmap overlay" hidden />
+          <span id="overlay-placeholder" class="placeholder">Run inspection to view heatmap</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
