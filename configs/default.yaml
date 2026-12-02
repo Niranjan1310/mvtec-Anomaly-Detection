@@ -1,0 +1,142 @@
+# ============================================================
+# MVTec Anomaly Detection - Master Configuration
+# ALL hyperparameters live here. No magic numbers in code.
+# ============================================================
+
+# --- Project paths ---
+project:
+  root: "."
+  data_dir: "data/mvtec_ad"
+  checkpoint_dir: "checkpoints"
+  results_dir: "results"
+  log_dir: "results/logs"
+
+# --- Seed & reproducibility ---
+seed: 42
+
+# --- Hardware ---
+hardware:
+  num_workers: 0          # Windows: must be 0
+  pin_memory: true        # true for GPU, false for CPU
+  use_amp: true           # Automatic Mixed Precision (enabled for RTX 2050 4GB GPU)
+
+# --- Data ---
+data:
+  image_size: 256         # 256 for GPU (< 6 GB VRAM plan), 128 for CPU-only
+  batch_size: 8           # 8 fits comfortably in 4 GB VRAM with AMP at 256x256
+  val_split: 0.15         # fraction of train 'good' images for validation
+  normalize_mean: [0.485, 0.456, 0.406]   # ImageNet
+  normalize_std: [0.229, 0.224, 0.225]    # ImageNet
+
+  # Categories to train (GPU < 6 GB VRAM plan: 5 categories)
+  categories:
+    - bottle
+    - hazelnut
+    - screw
+    - carpet
+    - transistor
+
+  # Texture categories (safe for flips/rotations)
+  texture_categories:
+    - carpet
+    - grid
+    - leather
+    - tile
+    - wood
+
+  # All 15 MVTec categories (for reference / GPU runs)
+  all_categories:
+    - bottle
+    - cable
+    - capsule
+    - carpet
+    - grid
+    - hazelnut
+    - leather
+    - metal_nut
+    - pill
+    - screw
+    - tile
+    - toothbrush
+    - transistor
+    - wood
+    - zipper
+
+# --- Augmentation ---
+augmentation:
+  enabled: true
+  # Only applied to texture categories
+  horizontal_flip_prob: 0.5
+  vertical_flip_prob: 0.3
+  # Applied to all categories (very light)
+  color_jitter:
+    enabled: false
+    brightness: 0.05
+    contrast: 0.05
+    saturation: 0.03
+    hue: 0.01
+
+# --- Autoencoder ---
+autoencoder:
+  # Encoder channels: 3 -> 32 -> 64 -> 128 -> 256 -> 256
+  encoder_channels: [32, 64, 128, 256, 256]
+  latent_channels: 128    # bottleneck (1x1 conv)
+  # Decoder mirrors encoder with ConvTranspose2d
+  use_ssim_loss: false    # optional SSIM component
+  ssim_weight: 0.5        # weight for SSIM if enabled
+
+  # Training
+  epochs: 100
+  learning_rate: 0.0002
+  weight_decay: 0.00001
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  early_stopping_patience: 15
+
+  # Anomaly scoring
+  gaussian_sigma: 4.0
+  score_method: "max"     # "max" or "topk_mean"
+  topk: 100
+
+# --- Reverse Distillation (RD4AD) ---
+rd4ad:
+  # Teacher backbone
+  teacher_backbone: "wide_resnet50_2"
+  teacher_layers: ["layer1", "layer2", "layer3"]
+
+  # Bottleneck
+  bottleneck_channels: 256
+
+  # Training (from original paper)
+  epochs: 200
+  learning_rate: 0.005
+  betas: [0.5, 0.999]
+  weight_decay: 0.00001
+  scheduler_patience: 15
+  scheduler_factor: 0.5
+  early_stopping_patience: 25
+
+  # Anomaly scoring
+  gaussian_sigma: 4.0
+  score_method: "max"
+  topk: 100
+
+# --- PatchCore (no training) ---
+patchcore:
+  backbone: "wide_resnet50_2"
+  layers: ["layer2", "layer3"]
+  coreset_sampling_ratio: 0.1   # 10% coreset
+  num_neighbors: 9
+
+  # Anomaly scoring
+  gaussian_sigma: 4.0
+
+# --- Evaluation ---
+evaluation:
+  pro_integration_limit: 0.3    # PRO score integration limit
+
+# --- Visualization ---
+visualization:
+  num_heatmap_samples: 5        # per defect type
+  heatmap_alpha: 0.5            # overlay transparency
+  colormap: "jet"
